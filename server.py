@@ -10,7 +10,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs, unquote
 
 APP = os.path.dirname(os.path.abspath(__file__))
-APP_VERSION = "1.2.3"
+APP_VERSION = "1.2.4"
 UPDATE_REPO = "zhran16/AiShuLaiHuaChang"
 UPDATE_URLS = [
     f"https://cdn.jsdelivr.net/gh/{UPDATE_REPO}@main/",
@@ -475,16 +475,24 @@ JOBS = {}
 
 
 # ---------------- 自动更新 ----------------
-def _fetch_update_file(name):
+def _fetch_from(base, name, timeout=25):
+    req = urllib.request.Request(base + name + f"?t={int(time.time())}",
+                                 headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        content = r.read()
+    if content[:15].lower().startswith((b"<!doctype", b"<html")):
+        raise RuntimeError("更新源返回了拦截页面")
+    return content
+
+def _fetch_update_file(name, expect_version=None):
     last = None
     for base in UPDATE_URLS:
         try:
-            req = urllib.request.Request(base + name + f"?t={int(time.time())}",
-                                         headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(req, timeout=30) as r:
-                content = r.read()
-            if content[:15].lower().startswith((b"<!doctype", b"<html")):
-                raise RuntimeError("更新源返回了拦截页面")
+            content = _fetch_from(base, name)
+            if expect_version and name == "server.py":
+                m = re.search(rb'APP_VERSION = "([0-9.]+)"', content)
+                if not m or m.group(1).decode() != expect_version:
+                    raise RuntimeError("该更新源还是旧版文件")
             return content
         except Exception as e:
             last = e
@@ -498,13 +506,7 @@ def check_update():
     best, errors = None, []
     for base in UPDATE_URLS:
         try:
-            req = urllib.request.Request(base + "version.json?t=" + str(int(time.time())),
-                                         headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(req, timeout=20) as r:
-                content = r.read()
-            if content[:15].lower().startswith((b"<!doctype", b"<html")):
-                raise RuntimeError("拦截页面")
-            data = json.loads(content.decode("utf-8"))
+            data = json.loads(_fetch_from(base, "version.json", timeout=15).decode("utf-8"))
             if best is None or _ver_tuple(data.get("version", "0")) > _ver_tuple(best.get("version", "0")):
                 best = data
         except Exception as e:
@@ -524,7 +526,7 @@ def do_update():
     for name in info["files"]:
         if name not in ("server.py", "ui.html", "clips.json", "README.txt", "app.py"):
             continue
-        content = _fetch_update_file(name)
+        content = _fetch_update_file(name, expect_version=info["latest"])
         if len(content) < 100:
             raise RuntimeError(f"{name} 下载不完整，已取消更新")
         if name == "server.py":
