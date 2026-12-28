@@ -10,7 +10,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs, unquote
 
 APP = os.path.dirname(os.path.abspath(__file__))
-APP_VERSION = "1.2.0"
+APP_VERSION = "1.2.1"
 UPDATE_REPO = "zhran16/AiShuLaiHuaChang"
 UPDATE_URLS = [
     f"https://cdn.jsdelivr.net/gh/{UPDATE_REPO}@main/",
@@ -482,7 +482,10 @@ def _fetch_update_file(name):
             req = urllib.request.Request(base + name + f"?t={int(time.time())}",
                                          headers={"User-Agent": "Mozilla/5.0"})
             with urllib.request.urlopen(req, timeout=30) as r:
-                return r.read()
+                content = r.read()
+            if content[:15].lower().startswith((b"<!doctype", b"<html")):
+                raise RuntimeError("更新源返回了拦截页面")
+            return content
         except Exception as e:
             last = e
     raise last
