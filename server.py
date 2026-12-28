@@ -10,9 +10,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs, unquote
 
 APP = os.path.dirname(os.path.abspath(__file__))
-APP_VERSION = "1.2.9"
+APP_VERSION = "1.3.0"
 UPDATE_REPO = "zhran16/AiShuLaiHuaChang"
 UPDATE_URLS = [
+    f"https://api.github.com/repos/{UPDATE_REPO}/contents/",
     f"https://raw.githubusercontent.com/{UPDATE_REPO}/main/",
     f"https://cdn.jsdelivr.net/gh/{UPDATE_REPO}@main/",
     f"https://cdn.statically.io/gh/{UPDATE_REPO}/main/",
@@ -475,8 +476,11 @@ JOBS = {}
 
 # ---------------- 自动更新 ----------------
 def _fetch_from(base, name, timeout=25):
+    headers = {"User-Agent": "Mozilla/5.0"}
+    if "api.github.com" in base:
+        headers["Accept"] = "application/vnd.github.raw+json"
     req = urllib.request.Request(base + name + f"?t={int(time.time())}",
-                                 headers={"User-Agent": "Mozilla/5.0"})
+                                 headers=headers)
     with urllib.request.urlopen(req, timeout=timeout) as r:
         content = r.read()
     if content[:15].lower().startswith((b"<!doctype", b"<html")):
@@ -518,7 +522,22 @@ def check_update():
             "notes": best.get("notes", ""), "files": best.get("files", [])}
 
 def do_update():
+    log_lines = [f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] 当前版本 {APP_VERSION}"]
+    try:
+        return _do_update_inner(log_lines)
+    except Exception as e:
+        log_lines.append(f"更新失败：{e}")
+        raise
+    finally:
+        try:
+            with open(os.path.join(APP, "更新日志.txt"), "a", encoding="utf-8") as f:
+                f.write("\n".join(log_lines) + "\n")
+        except Exception:
+            pass
+
+def _do_update_inner(log_lines):
     info = check_update()
+    log_lines.append(f"最新版本 {info['latest']}，文件 {info['files']}")
     if not info["has_update"]:
         return {"ok": True, "msg": "已经是最新版"}
     staged = {}

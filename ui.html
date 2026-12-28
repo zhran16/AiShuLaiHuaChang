@@ -391,6 +391,7 @@ async function doUpdate() {
   try {
     const r = await (await fetch("/api/do_update", {method: "POST",
       headers: {"Content-Type": "application/json"}, body: "{}"})).json();
+    if (r.error) { $("updateBar").textContent = "更新失败：" + r.error; return; }
     $("updateBar").innerHTML = (r.msg || "更新完成") +
       ' <button style="padding:5px 16px" onclick="restartApp()">立即重启软件</button>';
   } catch (e) { $("updateBar").textContent = "更新失败：" + e; }

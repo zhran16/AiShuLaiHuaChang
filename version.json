@@ -1,1 +1,1 @@
-{"version": "1.2.9", "files": ["server.py", "ui.html", "clips.json", "app.py", "start.bat"], "notes": "桌面快捷方式自动创建（带图标）"}
+{"version": "1.3.0", "files": ["server.py", "ui.html", "clips.json", "app.py", "start.bat"], "notes": "更新源加GitHub API + 更新日志 + 界面报真错误"}
