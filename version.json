@@ -1,1 +1,1 @@
-{"version": "1.2.5", "files": ["server.py", "ui.html", "clips.json", "app.py"], "notes": "三更新源 + 版本校验"}
+{"version": "1.2.6", "files": ["server.py", "ui.html", "clips.json", "app.py", "start.bat"], "notes": "启动时自动关闭旧进程，杜绝多开旧版"}

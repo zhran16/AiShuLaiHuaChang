@@ -10,7 +10,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs, unquote
 
 APP = os.path.dirname(os.path.abspath(__file__))
-APP_VERSION = "1.2.5"
+APP_VERSION = "1.2.6"
 UPDATE_REPO = "zhran16/AiShuLaiHuaChang"
 UPDATE_URLS = [
     f"https://raw.githubusercontent.com/{UPDATE_REPO}/main/",
@@ -525,7 +525,7 @@ def do_update():
         return {"ok": True, "msg": "已经是最新版"}
     staged = {}
     for name in info["files"]:
-        if name not in ("server.py", "ui.html", "clips.json", "README.txt", "app.py"):
+        if name not in ("server.py", "ui.html", "clips.json", "README.txt", "app.py", "start.bat"):
             continue
         content = _fetch_update_file(name, expect_version=info["latest"])
         if len(content) < 100:
