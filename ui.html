@@ -391,8 +391,18 @@ async function doUpdate() {
   try {
     const r = await (await fetch("/api/do_update", {method: "POST",
       headers: {"Content-Type": "application/json"}, body: "{}"})).json();
-    $("updateBar").textContent = r.msg || "更新完成";
+    $("updateBar").innerHTML = (r.msg || "更新完成") +
+      ' <button style="padding:5px 16px" onclick="restartApp()">立即重启软件</button>';
   } catch (e) { $("updateBar").textContent = "更新失败：" + e; }
+}
+async function restartApp() {
+  $("updateBar").textContent = "正在重启…";
+  try { await fetch("/api/restart", {method: "POST", headers: {"Content-Type": "application/json"}, body: "{}"}); } catch (e) {}
+  for (let i = 0; i < 30; i++) {
+    await new Promise(r => setTimeout(r, 1000));
+    try { const v = await (await fetch("/api/version")).json(); location.reload(); return; } catch (e) {}
+  }
+  $("updateBar").textContent = "重启超时，请关掉窗口双击 start";
 }
 fetch("/api/version").then(r => r.json()).then(r => $("ver").textContent = "v" + r.version);
 checkUpdate(false);

@@ -34,6 +34,17 @@ def main():
                 f.write(traceback.format_exc())
         except Exception:
             pass
+        # 退到 Edge 应用模式：独立窗口、无地址栏，和桌面软件一样
+        import subprocess
+        edge_paths = [
+            r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+            r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+        ]
+        for edge in edge_paths:
+            if os.path.exists(edge):
+                subprocess.Popen([edge, f"--app={url}", "--window-size=1150,880"])
+                threading.Event().wait()
+                return
         import webbrowser
         webbrowser.open(url)
         threading.Event().wait()

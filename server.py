@@ -10,7 +10,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs, unquote
 
 APP = os.path.dirname(os.path.abspath(__file__))
-APP_VERSION = "1.2.6"
+APP_VERSION = "1.2.7"
 UPDATE_REPO = "zhran16/AiShuLaiHuaChang"
 UPDATE_URLS = [
     f"https://raw.githubusercontent.com/{UPDATE_REPO}/main/",
@@ -652,6 +652,17 @@ class Handler(BaseHTTPRequestHandler):
                                                params.get("aspect", "16:9"), cfg)
                 self.send_json({"clips": results,
                                 "error": "；".join(errors) if errors and not results else ""})
+            elif u.path == "/api/restart":
+                self.send_json({"ok": True})
+                def _restart():
+                    import subprocess, time as _t
+                    _t.sleep(0.5)
+                    exe = os.path.join(APP, "python", "pythonw.exe")
+                    if not os.path.exists(exe):
+                        exe = sys.executable
+                    subprocess.Popen([exe, os.path.join(APP, "app.py")], cwd=APP)
+                    os._exit(0)
+                threading.Thread(target=_restart, daemon=True).start()
             elif u.path == "/api/do_update":
                 self.send_json(do_update())
             elif u.path == "/api/render":

@@ -1,1 +1,1 @@
-{"version": "1.2.6", "files": ["server.py", "ui.html", "clips.json", "app.py", "start.bat"], "notes": "启动时自动关闭旧进程，杜绝多开旧版"}
+{"version": "1.2.7", "files": ["server.py", "ui.html", "clips.json", "app.py", "start.bat"], "notes": "桌面窗口改走Edge应用模式 + 更新后一键重启"}
