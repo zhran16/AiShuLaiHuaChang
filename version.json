@@ -1,1 +1,1 @@
-{"version": "1.2.4", "files": ["server.py", "ui.html", "clips.json", "app.py"], "notes": "更新文件版本校验，杜绝假更新"}
+{"version": "1.2.5", "files": ["server.py", "ui.html", "clips.json", "app.py"], "notes": "三更新源 + 版本校验"}
