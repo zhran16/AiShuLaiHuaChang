@@ -10,7 +10,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs, unquote
 
 APP = os.path.dirname(os.path.abspath(__file__))
-APP_VERSION = "1.2.7"
+APP_VERSION = "1.2.8"
 UPDATE_REPO = "zhran16/AiShuLaiHuaChang"
 UPDATE_URLS = [
     f"https://raw.githubusercontent.com/{UPDATE_REPO}/main/",
@@ -28,7 +28,7 @@ for d in (CACHE, OUTPUT, MYCLIPS):
 
 CONFIG_PATH = os.path.join(APP, "config.json")
 DEFAULT_CONFIG = {
-    "ai_base": "https://api.deepseek.com", "ai_key": "", "ai_model": "deepseek-chat",
+    "ai_base": "https://api.deepseek.com", "ai_key": "", "ai_model": "deepseek-flash",
     "voice": "zh-CN-XiaoxiaoNeural", "rate": -8, "bgm": "bgm_piano.mp3", "bgm_vol": 10,
     "pexels_key": "", "pixabay_key": "",
 }
@@ -43,18 +43,18 @@ def save_config(cfg):
 
 # ---------------- 文案生成 ----------------
 HOOKS = [
-    "有些话，年轻时听不懂，听懂时已经不年轻了。",
     "如果你最近有点累，先把这段话听完。",
-    "人这一生，总要为一句话停下来。",
-    "不是生活太难，是我们把心放得太满。",
-    "愿你历经山河，依然觉得人间值得。",
-    "慢慢来，比较快。",
-    "心若向阳，何惧悲伤。",
-    "把日子过成自己喜欢的样子，就是最好的修行。",
+    "有些夜晚，心里的话只能说给书听。",
+    "成年人的崩溃，往往是从一句「没事」开始的。",
+    "你有没有一句话，记了很多年？",
+    "日子再忙，也别忘了给自己留一盏灯。",
+    "有些道理，要走过很远的路才懂。",
+    "心累的时候，不必逞强，先坐下来歇一会儿。",
+    "愿你所有的努力，都不被辜负。",
 ]
 OPENERS = [
-    "今天想和你分享{author}的《{book}》。",
     "最近重读{author}的《{book}》，心里安静了许多。",
+    "今天想和你分享{author}的《{book}》。",
     "《{book}》里有一段话，我读了三遍。",
     "如果你也喜欢在夜里翻书，别错过{author}的《{book}》。",
 ]
@@ -77,13 +77,12 @@ FEELINGS = [
     "把期待放低，把日子过好。剩下的，交给时间。",
 ]
 ENDINGS = [
-    "晚安，愿你好梦。",
-    "愿你被这个世界温柔以待。",
-    "明天见，愿你心里有光。",
-    "把这段话，送给正在努力的你。",
-    "你最喜欢书里的哪一句话？评论区告诉我。",
+    "愿你今晚睡个好觉，明天醒来，心里有光。",
+    "把烦恼留在今天，把温柔带进梦里。晚安。",
+    "愿你的日子，慢慢变好，细水长流。",
+    "不管今天过得怎么样，你都已经很努力了。好好休息。",
+    "愿你被岁月温柔相待，所求皆如愿，所行皆坦途。",
 ]
-
 EXTRA_PARAS = [
     "这本书不厚，读起来却很慢。不是因为难懂，而是很多句子，你读着读着就停下来，想起了自己的事。想起某个人，某段日子，或者某个没说出口的遗憾。",
     "我们这一生，好像总在赶路。赶着长大，赶着成功，赶着向别人证明什么。可这本书提醒我：慢下来，不是认输，是把日子还给自己。",
@@ -101,7 +100,6 @@ EXTRA_PARAS = [
     "心小了，事就大了；心大了，事就小了。很多烦恼，都是自己跟自己过不去。",
     "愿你走过半生，归来仍是少年。眼里有光，心里有爱，脚下有路。",
 ]
-
 SHORT_LINES = [
     "日子慢慢过，答案慢慢找。",
     "心安了，世界就安静了。",
