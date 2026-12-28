@@ -1,1 +1,1 @@
-{"version": "1.2.8", "files": ["server.py", "ui.html", "clips.json", "app.py", "start.bat"], "notes": "句式库按新版规格更新，结尾温暖治愈；AI预填模型改deepseek-flash"}
+{"version": "1.2.9", "files": ["server.py", "ui.html", "clips.json", "app.py", "start.bat"], "notes": "桌面快捷方式自动创建（带图标）"}
