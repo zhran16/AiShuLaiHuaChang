@@ -1,1 +1,1 @@
-{"version": "1.2.1", "files": ["server.py", "ui.html", "clips.json", "app.py"], "notes": "桌面窗口版 + 自动更新 + 素材搜索 + 9个免费音色 + 16:9横屏"}
+{"version": "1.2.2", "files": ["server.py", "ui.html", "clips.json", "app.py"], "notes": "桌面窗口启动失败时记录错误日志"}

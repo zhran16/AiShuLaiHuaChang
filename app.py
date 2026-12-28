@@ -25,7 +25,15 @@ def main():
                               width=1150, height=880, min_size=(900, 700))
         webview.start()
     except Exception:
-        # 桌面窗口打不开时退回浏览器，保证能用
+        # 桌面窗口打不开时退回浏览器，保证能用；同时把错误写进日志方便排查
+        import traceback
+        traceback.print_exc()
+        try:
+            with open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                   "启动错误.txt"), "w", encoding="utf-8") as f:
+                f.write(traceback.format_exc())
+        except Exception:
+            pass
         import webbrowser
         webbrowser.open(url)
         threading.Event().wait()
