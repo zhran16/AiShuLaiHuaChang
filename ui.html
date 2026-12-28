@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ai书来话长 · 读书号制作</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #f4f7f2; color: #33413a; }
+  header { background: linear-gradient(120deg, #7fb069, #a7c957); color: #fff; padding: 22px 28px; }
+  header h1 { font-size: 26px; letter-spacing: 2px; }
+  header p { opacity: .92; margin-top: 4px; font-size: 14px; }
+  main { max-width: 980px; margin: 22px auto 60px; padding: 0 16px; }
+  .card { background: #fff; border-radius: 16px; padding: 22px 24px; margin-bottom: 18px;
+          box-shadow: 0 2px 14px rgba(80,110,80,.10); }
+  .card h2 { font-size: 18px; margin-bottom: 14px; color: #4a6b4f; }
+  .card h2 .no { display: inline-block; background: #7fb069; color: #fff; width: 26px; height: 26px;
+                 line-height: 26px; text-align: center; border-radius: 50%; font-size: 15px; margin-right: 8px; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .field { flex: 1; min-width: 180px; }
+  label { display: block; font-size: 13px; color: #7a8a7e; margin-bottom: 5px; }
+  input[type=text], input[type=password], select, textarea {
+    width: 100%; padding: 10px 12px; border: 1.5px solid #d8e2d4; border-radius: 10px;
+    font-size: 15px; font-family: inherit; background: #fbfdfb; outline: none; }
+  input:focus, select:focus, textarea:focus { border-color: #7fb069; }
+  textarea { min-height: 170px; line-height: 1.75; resize: vertical; }
+  button { background: #7fb069; color: #fff; border: none; padding: 11px 22px; border-radius: 10px;
+           font-size: 15px; cursor: pointer; font-family: inherit; }
+  button:hover { background: #6da05a; }
+  button:disabled { background: #b9cbb4; cursor: wait; }
+  button.ghost { background: #eef4ea; color: #4a6b4f; }
+  button.big { font-size: 18px; padding: 15px 40px; border-radius: 12px; width: 100%; }
+  .hint { font-size: 13px; color: #93a596; margin-top: 8px; line-height: 1.6; }
+  .warn { color: #c46a3a; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .tab { padding: 7px 16px; border-radius: 999px; background: #eef4ea; cursor: pointer; font-size: 14px; }
+  .tab.on { background: #7fb069; color: #fff; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .clip { position: relative; border-radius: 12px; overflow: hidden; cursor: pointer;
+          border: 3px solid transparent; background: #e8efe4; aspect-ratio: 16/10; }
+  .clip video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .clip .tag { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 8px 6px; color: #fff;
+               font-size: 13px; background: linear-gradient(transparent, rgba(0,0,0,.55)); }
+  .clip .badge { position: absolute; top: 7px; right: 7px; background: #7fb069; color: #fff;
+                 width: 26px; height: 26px; border-radius: 50%; text-align: center; line-height: 26px;
+                 font-weight: bold; display: none; }
+  .clip.sel { border-color: #7fb069; }
+  .clip.sel .badge { display: block; }
+  .localbox { display: flex; align-items: center; justify-content: center; height: 100%;
+              color: #6b7f6e; font-size: 14px; padding: 10px; text-align: center; }
+  input[type=range] { width: 160px; vertical-align: middle; }
+  #progress { display: none; margin-top: 16px; }
+  .bar { height: 12px; background: #e4edde; border-radius: 999px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 8%; background: #7fb069; border-radius: 999px;
+           transition: width .6s; }
+  #stage { margin-top: 9px; font-size: 14px; color: #5d7462; }
+  #result { display: none; margin-top: 18px; text-align: center; }
+  #result video { width: 640px; max-width: 80vw; border-radius: 14px; box-shadow: 0 6px 24px rgba(0,0,0,.18); }
+  #result .files { margin-top: 12px; font-size: 14px; line-height: 1.9; }
+  details { margin-top: 4px; }
+  summary { cursor: pointer; color: #7a8a7e; font-size: 14px; }
+  .count { float: right; font-size: 13px; color: #93a596; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Ai 书来话长</h1>
+  <p>抖音读书号制作 · 治愈系短视频，五步出片
+     <span id="ver" style="opacity:.85"></span>
+     <button class="ghost" style="padding:3px 12px; font-size:13px; margin-left:8px"
+             onclick="checkUpdate(true)">检查更新</button></p>
+  <div id="updateBar" style="display:none; margin-top:12px; background:#fff; color:#4a6b4f;
+       border-radius:10px; padding:10px 14px; font-size:14px"></div>
+</header>
+<main>
+
+  <div class="card">
+    <h2><span class="no">1</span>写文案</h2>
+    <div class="row">
+      <div class="field"><label>书名</label><input type="text" id="book" placeholder="例如：活着"></div>
+      <div class="field"><label>作者</label><input type="text" id="author" placeholder="例如：余华"></div>
+      <div class="field" style="flex:0 0 150px"><label>文案时长</label>
+        <select id="length">
+          <option value="50s">约 50 秒</option>
+          <option value="3min">约 3 分钟</option>
+        </select></div>
+      <div class="field" style="flex:0 0 150px"><label>风格</label>
+        <select id="style">
+          <option value="healing">治愈系</option>
+          <option value="inspire">励志</option>
+          <option value="emotion">情感</option>
+        </select></div>
+    </div>
+    <div class="row"><div class="field">
+      <label>书中金句（可选，填了会融进文案）</label>
+      <input type="text" id="quote" placeholder="例如：人是为了活着本身而活着">
+    </div></div>
+    <button id="genBtn" onclick="genScript()">自动生成文案</button>
+    <span class="hint" id="scriptMode"></span>
+    <div style="margin-top:14px">
+      <label>文案（可直接修改，每句一行）<span class="count" id="charCount"></span></label>
+      <textarea id="script" placeholder="点上面按钮自动生成，或把你自己的文案粘贴到这里…"></textarea>
+    </div>
+    <details>
+      <summary>AI 写文案设置（可选，不填也能用模板生成）</summary>
+      <div class="row" style="margin-top:12px">
+        <div class="field"><label>接口地址</label><input type="text" id="ai_base"></div>
+        <div class="field"><label>模型</label><input type="text" id="ai_model"></div>
+        <div class="field"><label>API Key（填一次自动保存）</label>
+          <input type="password" id="ai_key" placeholder="不填则用模板"></div>
+      </div>
+      <button class="ghost" onclick="saveConfig()">保存设置</button>
+      <span class="hint">推荐 DeepSeek（platform.deepseek.com 注册，充值几块钱能用很久），接口地址和模型已预填好。3 分钟版建议用 AI 写，模板版段落会有重复感。</span>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2><span class="no">2</span>配音</h2>
+    <div class="row">
+      <div class="field"><label>声音</label>
+        <select id="voice">
+          <option value="zh-CN-XiaoxiaoNeural">晓晓 · 温柔女声（推荐）</option>
+          <option value="zh-CN-XiaoyiNeural">晓伊 · 清新女声</option>
+          <option value="zh-TW-HsiaoChenNeural">晓臻 · 台湾腔女声</option>
+          <option value="zh-CN-YunxiNeural">云希 · 温和男声</option>
+          <option value="zh-CN-YunjianNeural">云健 · 沉稳男声</option>
+          <option value="zh-CN-YunxiaNeural">云夏 · 少年男声</option>
+          <option value="zh-CN-YunyangNeural">云扬 · 播音男声</option>
+          <option value="zh-CN-liaoning-XiaobeiNeural">晓北 · 东北女声</option>
+          <option value="zh-CN-shaanxi-XiaoniNeural">晓妮 · 陕西女声</option>
+        </select></div>
+      <div class="field"><label>音调 <span id="pitchVal">0Hz</span>（降低更温柔）</label>
+        <input type="range" id="pitch" min="-30" max="30" step="5" value="0"
+               oninput="document.getElementById('pitchVal').textContent=this.value+'Hz'"></div>
+      <div class="field"><label>语速 <span id="rateVal"></span></label>
+        <input type="range" id="rate" min="-30" max="20" step="2" value="-8"
+               oninput="document.getElementById('rateVal').textContent=this.value+'%'"></div>
+      <div class="field" style="flex:0 0 auto; align-self:flex-end">
+        <button class="ghost" onclick="previewVoice()">试听第一句</button></div>
+    </div>
+    <audio id="previewAudio" controls style="display:none; width:100%"></audio>
+  </div>
+
+  <div class="card">
+    <h2><span class="no">3</span>选素材 <span class="hint" id="selInfo"></span></h2>
+    <div class="row">
+      <div class="field"><input type="text" id="searchQ" placeholder="搜素材：海边 / 森林 / 咖啡馆 / ocean / city…"
+        onkeydown="if(event.key==='Enter')searchClips()"></div>
+      <div class="field" style="flex:0 0 auto"><button onclick="searchClips()" id="searchBtn">搜索素材</button></div>
+    </div>
+    <div class="tabs" id="chips"></div>
+    <div class="tabs">
+      <div class="tab on" data-theme="全部" onclick="setTheme(this)">全部</div>
+      <div class="tab" data-theme="搜索" onclick="setTheme(this)">搜索结果</div>
+      <div class="tab" data-theme="自然" onclick="setTheme(this)">自然美景</div>
+      <div class="tab" data-theme="城市" onclick="setTheme(this)">城市人文</div>
+      <div class="tab" data-theme="我的素材" onclick="setTheme(this)">我的素材</div>
+      <button class="ghost" style="margin-left:auto; padding:7px 16px" onclick="autoPick()">随机搭配 4 条</button>
+    </div>
+    <div class="grid" id="clipGrid"></div>
+    <p class="hint">点选 3–6 条，按点选顺序拼接；鼠标放上去可预览。自己的视频放进软件文件夹里的「myclips」文件夹，会出现在「我的素材」里。内置素材为免费可商用来源（Coverr），首次使用需联网下载，之后走本地缓存。</p>
+    <details>
+      <summary>素材搜索设置（填免费 Key 后可按关键词搜 Pexels / Pixabay 海量素材）</summary>
+      <div class="row" style="margin-top:12px">
+        <div class="field"><label>Pexels API Key</label>
+          <input type="password" id="pexels_key" placeholder="pexels.com/api 免费注册获取"></div>
+        <div class="field"><label>Pixabay API Key</label>
+          <input type="password" id="pixabay_key" placeholder="pixabay.com/api/docs 免费注册获取"></div>
+      </div>
+      <button class="ghost" onclick="saveKeys()">保存 Key</button>
+      <span class="hint">两个都是免费注册、免费额度足够日常用，填一个就能搜。</span>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2><span class="no">4</span>音乐与标题</h2>
+    <div class="row">
+      <div class="field" style="flex:0 0 200px"><label>视频画幅</label>
+        <select id="aspect">
+          <option value="16:9">横屏 16:9</option>
+          <option value="9:16">竖屏 9:16</option>
+        </select></div>
+      <div class="field"><label>背景音乐</label>
+        <select id="bgm">
+          <option value="bgm_piano.mp3">治愈钢琴</option>
+          <option value="bgm_pad.mp3">温暖氛围</option>
+          <option value="bgm_rain.mp3">轻雨声</option>
+        </select></div>
+      <div class="field"><label>音乐音量 <span id="bgmVal"></span></label>
+        <input type="range" id="bgm_vol" min="0" max="40" step="2" value="10"
+               oninput="document.getElementById('bgmVal').textContent=this.value+'%'"></div>
+    </div>
+    <div class="row"><div class="field">
+      <label>开头 3 秒大字（抓眼球，默认用文案第一句）</label>
+      <input type="text" id="hook" placeholder="留空则自动用第一句">
+    </div></div>
+    <label style="font-size:14px; color:#4a6b4f">
+      <input type="checkbox" id="show_book" checked> 画面上方显示书名和作者
+    </label>
+  </div>
+
+  <div class="card">
+    <h2><span class="no">5</span>合成</h2>
+    <button class="big" id="renderBtn" onclick="render()">一键合成视频</button>
+    <div id="progress">
+      <div class="bar"><i id="barFill"></i></div>
+      <div id="stage"></div>
+    </div>
+    <div id="result">
+      <video id="resultVideo" controls playsinline></video>
+      <div class="files" id="resultFiles"></div>
+    </div>
+    <p class="hint">成品和封面图保存在软件文件夹的「output」里，直接传到抖音发布即可（记得勾选「内容由 AI 生成」）。</p>
+  </div>
+
+</main>
+<script>
+let clips = [], selected = [], theme = "全部";
+const $ = id => document.getElementById(id);
+
+async function loadConfig() {
+  const c = await (await fetch("/api/config")).json();
+  $("ai_base").value = c.ai_base || ""; $("ai_model").value = c.ai_model || "";
+  if (c.ai_key_set) $("ai_key").placeholder = "已保存（重新填写可更换）";
+  if (c.pexels_key_set) $("pexels_key").placeholder = "已保存（重新填写可更换）";
+  if (c.pixabay_key_set) $("pixabay_key").placeholder = "已保存（重新填写可更换）";
+  $("voice").value = c.voice; $("rate").value = c.rate;
+  $("rateVal").textContent = c.rate + "%";
+  $("bgm").value = c.bgm; $("bgm_vol").value = c.bgm_vol;
+  $("bgmVal").textContent = c.bgm_vol + "%";
+}
+async function saveConfig() {
+  await fetch("/api/config", {method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ai_base: $("ai_base").value, ai_model: $("ai_model").value,
+                          ai_key: $("ai_key").value})});
+  alert("设置已保存");
+}
+async function genScript() {
+  const btn = $("genBtn"); btn.disabled = true; btn.textContent = "生成中…";
+  try {
+    const r = await (await fetch("/api/script", {method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({book: $("book").value, author: $("author").value,
+                            quote: $("quote").value, style: $("style").value, length: $("length").value})})).json();
+    $("script").value = r.script; updateCount();
+    $("scriptMode").textContent = r.mode === "ai" ? "（AI 生成，可再改）" : "（模板生成，可再改）";
+    if (r.warn) $("scriptMode").innerHTML = '<span class="warn">' + r.warn + "</span>";
+  } catch (e) { alert("生成失败：" + e); }
+  btn.disabled = false; btn.textContent = "自动生成文案";
+}
+function updateCount() {
+  $("charCount").textContent = $("script").value.replace(/\s/g, "").length + " 字";
+}
+$("script").addEventListener("input", updateCount);
+
+async function previewVoice() {
+  const r = await fetch("/api/preview_voice", {method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({script: $("script").value, voice: $("voice").value,
+                          rate: parseInt($("rate").value), pitch: parseInt($("pitch").value)})});
+  if (!r.ok) { alert("试听失败，检查网络"); return; }
+  const blob = await r.blob();
+  const a = $("previewAudio"); a.src = URL.createObjectURL(blob);
+  a.style.display = "block"; a.play();
+}
+
+async function loadClips() {
+  clips = (await (await fetch("/api/clips")).json()).clips;
+  drawClips();
+}
+function setTheme(el) {
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("on"));
+  el.classList.add("on"); theme = el.dataset.theme; drawClips();
+}
+function drawClips() {
+  const grid = $("clipGrid"); grid.innerHTML = "";
+  clips.forEach((c, i) => {
+    if (theme !== "全部" && c.theme !== theme) return;
+    const div = document.createElement("div");
+    div.className = "clip" + (selected.includes(i) ? " sel" : "");
+    const order = selected.indexOf(i);
+    if (c.local) {
+      div.innerHTML = `<div class="localbox">🎬<br>${c.tags}</div>
+        <div class="badge">${order + 1}</div><div class="tag">${c.tags}</div>`;
+    } else {
+      div.innerHTML = `<video src="${c.url}" ${c.thumb ? `poster="${c.thumb}"` : ""} preload="metadata" muted loop playsinline></video>
+        <div class="badge">${order + 1}</div><div class="tag">${c.tags}</div>`;
+      const v = div.querySelector("video");
+      div.onmouseenter = () => v.play().catch(() => {});
+      div.onmouseleave = () => { v.pause(); };
+    }
+    div.onclick = () => {
+      const k = selected.indexOf(i);
+      if (k >= 0) selected.splice(k, 1);
+      else { if (selected.length >= 6) { alert("最多选 6 条"); return; } selected.push(i); }
+      drawClips();
+    };
+    grid.appendChild(div);
+  });
+  $("selInfo").textContent = selected.length ? `已选 ${selected.length} 条` : "（还没选）";
+}
+function autoPick() {
+  const nat = clips.map((c, i) => [c, i]).filter(([c]) => c.theme === "自然");
+  const cit = clips.map((c, i) => [c, i]).filter(([c]) => c.theme === "城市");
+  const pick = arr => arr.sort(() => Math.random() - 0.5).slice(0, 2).map(([, i]) => i);
+  selected = [...pick(nat), ...pick(cit)].sort(() => Math.random() - 0.5);
+  drawClips();
+}
+
+async function render() {
+  if (!$("script").value.trim()) { alert("先生成或粘贴文案"); return; }
+  if (!selected.length) { alert("先选素材，或点「随机搭配」"); return; }
+  const btn = $("renderBtn"); btn.disabled = true; btn.textContent = "合成中…";
+  $("progress").style.display = "block"; $("result").style.display = "none";
+  const params = {
+    book: $("book").value, author: $("author").value, script: $("script").value,
+    voice: $("voice").value, rate: parseInt($("rate").value), pitch: parseInt($("pitch").value),
+    clips: selected.map(i => clips[i]),
+    bgm: $("bgm").value, bgm_vol: parseInt($("bgm_vol").value),
+    hook: $("hook").value, show_book: $("show_book").checked, aspect: $("aspect").value,
+  };
+  const {id} = await (await fetch("/api/render", {method: "POST",
+    headers: {"Content-Type": "application/json"}, body: JSON.stringify(params)})).json();
+  let pct = 8;
+  const timer = setInterval(async () => {
+    const job = await (await fetch("/api/job?id=" + id)).json();
+    $("stage").textContent = job.stage || "";
+    pct = Math.min(pct + 6, 92); $("barFill").style.width = pct + "%";
+    if (job.error) {
+      clearInterval(timer);
+      $("stage").innerHTML = '<span class="warn">失败：' + job.error + "</span>";
+      btn.disabled = false; btn.textContent = "一键合成视频";
+    } else if (job.result) {
+      clearInterval(timer); $("barFill").style.width = "100%";
+      $("result").style.display = "block";
+      $("resultVideo").src = "/output/" + encodeURIComponent(job.result.video);
+      $("resultFiles").innerHTML =
+        `✅ 已完成（${job.result.duration} 秒）<br>视频：output\\${job.result.video}` +
+        `<br>封面：output\\${job.result.cover}`;
+      btn.disabled = false; btn.textContent = "再做一条";
+    }
+  }, 1200);
+}
+
+const CHIPS = [["治愈","calm nature"],["海边","ocean beach"],["森林","forest sunlight"],
+  ["城市街道","city street"],["咖啡馆","cafe"],["雨天","rain window"],["日落","sunset"],
+  ["书店","bookstore"],["云海","clouds sky"],["花田","flowers field"],["雪景","snow"],
+  ["夜景","city night lights"]];
+$("chips").innerHTML = CHIPS.map(([zh,en]) =>
+  `<div class="tab" onclick="document.getElementById('searchQ').value='${en}';searchClips()">${zh}</div>`).join("");
+
+async function saveKeys() {
+  await fetch("/api/config", {method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({pexels_key: $("pexels_key").value, pixabay_key: $("pixabay_key").value})});
+  alert("Key 已保存，现在可以搜索素材了");
+}
+async function searchClips() {
+  const q = $("searchQ").value.trim();
+  if (!q) { alert("先输入关键词"); return; }
+  const btn = $("searchBtn"); btn.disabled = true; btn.textContent = "搜索中…";
+  try {
+    const r = await (await fetch("/api/search_clips", {method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({query: q, aspect: $("aspect").value})})).json();
+    if (r.error) alert(r.error);
+    if (r.clips && r.clips.length) {
+      clips = clips.concat(r.clips);
+      theme = "搜索";
+      document.querySelectorAll(".tab[data-theme]").forEach(t =>
+        t.classList.toggle("on", t.dataset.theme === "搜索"));
+      drawClips();
+    } else if (!r.error) alert("没搜到，换个关键词试试（英文词结果更多）");
+  } catch (e) { alert("搜索失败：" + e); }
+  btn.disabled = false; btn.textContent = "搜索素材";
+}
+
+async function checkUpdate(manual) {
+  try {
+    const r = await (await fetch("/api/check_update")).json();
+    $("ver").textContent = "v" + r.current;
+    if (r.has_update) {
+      const bar = $("updateBar");
+      bar.style.display = "block";
+      bar.innerHTML = `🎉 有新版 v${r.latest}：${r.notes || ""} ` +
+        `<button style="padding:5px 16px" onclick="doUpdate()">立即更新</button>`;
+    } else if (manual) alert(r.error || "已经是最新版 v" + r.current);
+  } catch (e) { if (manual) alert("检查更新失败：" + e); }
+}
+async function doUpdate() {
+  $("updateBar").textContent = "正在下载更新…";
+  try {
+    const r = await (await fetch("/api/do_update", {method: "POST",
+      headers: {"Content-Type": "application/json"}, body: "{}"})).json();
+    $("updateBar").textContent = r.msg || "更新完成";
+  } catch (e) { $("updateBar").textContent = "更新失败：" + e; }
+}
+fetch("/api/version").then(r => r.json()).then(r => $("ver").textContent = "v" + r.version);
+checkUpdate(false);
+loadConfig(); loadClips();
+</script>
+</body>
+</html>
