@@ -1,1 +1,1 @@
-{"version": "1.2.2", "files": ["server.py", "ui.html", "clips.json", "app.py"], "notes": "桌面窗口启动失败时记录错误日志"}
+{"version": "1.2.3", "files": ["server.py", "ui.html", "clips.json", "app.py"], "notes": "更新检查双源取最新 + 桌面窗口失败日志"}

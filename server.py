@@ -10,7 +10,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs, unquote
 
 APP = os.path.dirname(os.path.abspath(__file__))
-APP_VERSION = "1.2.2"
+APP_VERSION = "1.2.3"
 UPDATE_REPO = "zhran16/AiShuLaiHuaChang"
 UPDATE_URLS = [
     f"https://cdn.jsdelivr.net/gh/{UPDATE_REPO}@main/",
@@ -494,11 +494,27 @@ def _ver_tuple(v):
     return tuple(int(x) for x in re.findall(r"\d+", v)[:3]) or (0,)
 
 def check_update():
-    data = json.loads(_fetch_update_file("version.json").decode("utf-8"))
-    latest = data.get("version", "0")
+    # 两个更新源都查，取版本最高的（CDN 可能有缓存延迟）
+    best, errors = None, []
+    for base in UPDATE_URLS:
+        try:
+            req = urllib.request.Request(base + "version.json?t=" + str(int(time.time())),
+                                         headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=20) as r:
+                content = r.read()
+            if content[:15].lower().startswith((b"<!doctype", b"<html")):
+                raise RuntimeError("拦截页面")
+            data = json.loads(content.decode("utf-8"))
+            if best is None or _ver_tuple(data.get("version", "0")) > _ver_tuple(best.get("version", "0")):
+                best = data
+        except Exception as e:
+            errors.append(str(e))
+    if best is None:
+        raise RuntimeError("；".join(errors))
+    latest = best.get("version", "0")
     return {"current": APP_VERSION, "latest": latest,
             "has_update": _ver_tuple(latest) > _ver_tuple(APP_VERSION),
-            "notes": data.get("notes", ""), "files": data.get("files", [])}
+            "notes": best.get("notes", ""), "files": best.get("files", [])}
 
 def do_update():
     info = check_update()
